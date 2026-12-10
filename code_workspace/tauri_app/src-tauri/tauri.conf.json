@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Manga Studio HD",
+  "version": "3.2.0",
+  "identifier": "com.ideaforge.mangastudiohd",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Manga Studio HD — Studio Workstation",
+        "width": 1340,
+        "height": 880,
+        "minWidth": 1020,
+        "minHeight": 680,
+        "resizable": true,
+        "backgroundColor": "#0B0D10"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

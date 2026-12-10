@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manga Studio HD — Studio Workstation</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-row">
+          <span class="brand-title">MANGA STUDIO</span>
+          <span class="brand-badge">HD</span>
+        </div>
+        <span id="appVersion" class="brand-sub">Workstation v3.1</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="library">
+          <span class="nav-indicator"></span>
+          <span class="nav-label">Biblioteca &amp; Capas</span>
+        </button>
+        <button class="nav-item" data-view="catalog">
+          <span class="nav-indicator"></span>
+          <span class="nav-label">Catálogo &amp; Fila</span>
+        </button>
+        <button class="nav-item" data-view="url">
+          <span class="nav-indicator"></span>
+          <span class="nav-label">Fontes &amp; URL</span>
+        </button>
+        <button class="nav-item" data-view="upscale">
+          <span class="nav-indicator"></span>
+          <span class="nav-label">Remasterizador IA</span>
+        </button>
+        <button class="nav-item" data-view="reader">
+          <span class="nav-indicator"></span>
+          <span class="nav-label">Leitor HD</span>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <span class="nav-indicator"></span>
+          <span class="nav-label">Favoritos</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card">
+          <div class="status-kicker">STATUS ATUAL</div>
+          <div id="sidebarStatus" class="status-text">Pronto</div>
+          <div class="progress-track">
+            <div id="sidebarProgress" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <button id="btnGlobalCancel" class="btn btn-danger btn-xs hidden" type="button">Parar Tarefa</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Stage -->
+    <main class="stage">
+      <!-- VIEW 1: LIBRARY & COVER GRID + ORGANIZER -->
+      <section id="view-library" class="view active">
+        <header class="view-header">
+          <div>
+            <h1>Biblioteca &amp; Organizador</h1>
+            <p>Navegue pelas capas das obras e capítulos baixados ou organize pastas em lote.</p>
+          </div>
+          <div class="segmented">
+            <button id="btnModeGrid" class="seg-btn active" type="button">Grade de Capas</button>
+            <button id="btnModeOrg" class="seg-btn" type="button">Organizador</button>
+          </div>
+        </header>
+
+        <div class="toolbar-card row-gap">
+          <label class="field-label" for="orgRootInput">Biblioteca</label>
+          <input id="orgRootInput" class="input grow" type="text" placeholder="Pasta raiz dos mangás..." />
+          <button id="btnPickOrgRoot" class="btn btn-secondary" type="button">Pasta...</button>
+          <button id="btnScanLibrary" class="btn btn-primary" type="button">Escanear</button>
+          <button id="btnGenCovers" class="btn btn-secondary text-cyan" type="button">Gerar Capas</button>
+        </div>
+
+        <!-- Sub-view A: Cover Grid -->
+        <div id="libGridPane" class="pane grow-col">
+          <div class="subbar">
+            <div class="subbar-left">
+              <button id="btnGridBack" class="btn btn-secondary btn-sm hidden" type="button">← Voltar</button>
+              <img id="hdrWorkCover" class="mini-cover hidden" alt="Capa" />
+              <span id="lblLibrarySummary" class="subbar-title">Escaneando biblioteca...</span>
+            </div>
+            <div id="workActionsBar" class="subbar-actions hidden">
+              <button id="btnWorkContinue" class="btn btn-success btn-sm" type="button">Continuar</button>
+              <button id="btnWorkSetCover" class="btn btn-secondary btn-sm text-cyan" type="button">Trocar Capa</button>
+              <button id="btnWorkUpscale" class="btn btn-accent btn-sm" type="button">Remasterizar IA</button>
+              <button id="btnWorkExplorer" class="btn btn-secondary btn-sm" type="button">Abrir Pasta</button>
+            </div>
+          </div>
+          <div id="libFilterBar" class="lib-filter-bar">
+            <input id="libSearchInput" class="input input-sm grow" type="text" placeholder="Buscar obra ou capítulo..." />
+            <select id="libStatusFilter" class="select select-sm">
+              <option value="all">Todos</option>
+              <option value="reading">Lendo</option>
+              <option value="unread">Não lidos</option>
+              <option value="done">Página final</option>
+            </select>
+            <select id="libSortSelect" class="select select-sm">
+              <option value="name">Nome (A-Z)</option>
+              <option value="recent">Mais recentes</option>
+              <option value="chapters">Mais capítulos</option>
+              <option value="size">Maior tamanho</option>
+            </select>
+          </div>
+          <div id="coverGridScroll" class="scroll-area">
+            <div id="coverGrid" class="cover-grid"></div>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Folder Organizer -->
+        <div id="libOrgPane" class="pane split-2 hidden">
+          <div class="card col-fixed">
+            <h2>Regras de Organização</h2>
+            <label class="check-row"><input id="chkOrgNorm" type="checkbox" checked /> Padronizar capítulos (Capitulo 001 (PT-BR))</label>
+            <label class="check-row"><input id="chkOrgUniv" type="checkbox" checked /> Consolidar Manga_Downloads_Universal</label>
+            <label class="check-row"><input id="chkOrgCollect" type="checkbox" /> Agrupar .CBZ e .PDF em _Leitura (CBZ-PDF)</label>
+            <label class="check-row text-amber"><input id="chkOrgTemp" type="checkbox" checked /> Limpar temporárias ([Preprocessed], _temp)</label>
+            <label class="check-row text-red"><input id="chkOrgOrig" type="checkbox" /> Remover originais que já possuem [HD-Upscaled]</label>
+            <div class="stack-btns">
+              <button id="btnOrgPreview" class="btn btn-primary" type="button">Simular (Preview)</button>
+              <button id="btnOrgApply" class="btn btn-success" type="button" disabled>Aplicar Organização</button>
+            </div>
+          </div>
+          <div class="card grow-col">
+            <h2>Prévia das Ações (Dry-Run)</h2>
+            <pre id="orgPreviewLog" class="console grow-area">Clique em "Simular (Preview)" para visualizar as ações antes de aplicá-las.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CATALOG & QUEUE -->
+      <section id="view-catalog" class="view">
+        <header class="view-header">
+          <div>
+            <h1>Catálogo &amp; Fila de Downloads</h1>
+            <p>Busque no MangaDex ou MangaLivre, filtre obras originais e monte sua fila.</p>
+          </div>
+        </header>
+
+        <div class="toolbar-card row-gap no-wrap-bar">
+          <input id="searchQueryInput" class="input grow" type="text" placeholder="Buscar título ou colar URL (MangaDex / MangaLivre)..." />
+          <select id="searchSourceSelect" class="select">
+            <option value="mangadex">MangaDex</option>
+            <option value="mangalivre">MangaLivre (PT-BR)</option>
+          </select>
+          <select id="searchLangSelect" class="select">
+            <option value="pt-br">pt-br</option>
+            <option value="en">en</option>
+            <option value="es">es</option>
+            <option value="ja">ja</option>
+          </select>
+          <select id="searchRatingSelect" class="select">
+            <option value="Todas Faixas">Todas Faixas</option>
+            <option value="Safe">Safe</option>
+            <option value="Suggestive">Suggestive</option>
+            <option value="Erotica">Erotica</option>
+            <option value="Pornographic">Pornographic</option>
+          </select>
+          <button id="btnSearchCatalog" class="btn btn-primary" type="button">Buscar</button>
+          <button id="btnPopularCatalog" class="btn btn-secondary text-cyan" type="button">Mais Lidos</button>
+          <button id="btnFavoriteCurrent" class="btn btn-secondary text-amber" type="button">★ Favoritar</button>
+        </div>
+
+        <div class="split-2 grow-area">
+          <!-- Left: Trending Shelf + Search Results Table -->
+          <div class="grow-col">
+            <div id="catalogTrendingCard" class="card trending-card">
+              <div class="card-head">
+                <div class="row-gap">
+                  <span class="card-title text-cyan">Mais Lidos Atualmente</span>
+                  <div class="segmented">
+                    <button id="btnTrendPop" class="seg-btn active" type="button">Populares</button>
+                    <button id="btnTrendRecent" class="seg-btn" type="button">Recentes</button>
+                  </div>
+                </div>
+                <div class="row-gap">
+                  <button id="btnRefreshTrending" class="btn btn-secondary btn-xs" type="button">Atualizar</button>
+                  <button id="btnToggleTrending" class="btn btn-secondary btn-xs" type="button">Ocultar</button>
+                </div>
+              </div>
+              <div id="trendingStrip" class="trending-strip"></div>
+            </div>
+
+            <div class="card grow-col">
+              <div class="card-head">
+                <span id="lblCatalogCount" class="card-title">Resultados da Busca</span>
+                <label class="check-inline text-cyan"><input id="chkOnlyOriginals" type="checkbox" /> Apenas Originais</label>
+              </div>
+              <div class="table-wrap grow-area">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Título</th>
+                      <th class="w-type">Tipo</th>
+                      <th class="w-year">Ano</th>
+                      <th class="w-status">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="catalogWorksBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Preview + Chapters -->
+          <div class="card grow-col">
+            <div class="work-preview">
+              <img id="catCoverImg" class="work-cover hidden" alt="Capa" />
+              <div id="catCoverPlaceholder" class="work-cover-empty">CAPA</div>
+              <div class="work-meta">
+                <div class="work-title-row">
+                  <span id="catWorkTitle" class="work-title">Selecione uma obra à esquerda.</span>
+                  <span id="catLangBadge" class="badge hidden"></span>
+                </div>
+                <p id="catWorkDesc" class="work-desc">Capa, tipo e sinopse aparecem aqui automaticamente.</p>
+              </div>
+            </div>
+
+            <div class="chapter-tools">
+              <button id="btnChapAll" class="btn btn-secondary btn-xs" type="button">Todos</button>
+              <button id="btnChapNone" class="btn btn-secondary btn-xs" type="button">Limpar</button>
+              <input id="chapRangeInput" class="input input-sm" type="text" placeholder="Ex: 1-20, 45" />
+              <button id="btnChapFilter" class="btn btn-primary btn-xs" type="button">Filtrar</button>
+              <span id="lblSelectedChaps" class="muted-count">0 selecionados</span>
+            </div>
+
+            <div class="table-wrap grow-area">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="w-chk"></th>
+                    <th>Capítulo</th>
+                    <th class="w-vol">Volume</th>
+                    <th class="w-lang">Idioma</th>
+                    <th class="w-loc">Local</th>
+                  </tr>
+                </thead>
+                <tbody id="catalogChaptersBody"></tbody>
+              </table>
+            </div>
+
+            <div class="opts-strip">
+              <label class="check-inline text-cyan"><input id="chkDlUpscale" type="checkbox" /> Upscale HD</label>
+              <label class="check-inline"><input id="chkDlCbz" type="checkbox" /> CBZ</label>
+              <label class="check-inline"><input id="chkDlCbz2" type="checkbox" /> CBZ 2 Pág</label>
+              <label class="check-inline"><input id="chkDlPdf" type="checkbox" /> PDF</label>
+              <label class="check-inline text-green"><input id="chkDlSkip" type="checkbox" checked /> Pular já baixados</label>
+              <label class="check-inline text-red"><input id="chkDlDelOrig" type="checkbox" /> Apagar originais pós-HD</label>
+            </div>
+
+            <div class="dest-strip">
+              <label class="field-label" for="dlDestInput">Destino</label>
+              <input id="dlDestInput" class="input input-sm grow" type="text" />
+              <button id="btnPickDlDest" class="btn btn-secondary btn-xs" type="button">Pasta...</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-footer">
+          <span id="lblDownloadStatus" class="footer-status">Pronto para pesquisar.</span>
+          <div class="footer-actions">
+            <button id="btnViewQueue" class="btn btn-secondary" type="button">Ver Fila</button>
+            <button id="btnEnqueue" class="btn btn-primary" type="button">+ Fila (0)</button>
+            <button id="btnProcessQueue" class="btn btn-accent" type="button">Processar Fila</button>
+            <button id="btnDownloadNow" class="btn btn-success" type="button">Baixar Agora</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: URL & SOURCES -->
+      <section id="view-url" class="view">
+        <header class="view-header">
+          <div>
+            <h1>Fontes Online &amp; Link Direto</h1>
+            <p>Abra sites rapidamente ou baixe capítulos via MangaLivre e Gallery-DL (+300 sites).</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Fontes Configuradas</span>
+            <button id="btnAddSource" class="btn btn-primary btn-xs" type="button">+ Adicionar Fonte</button>
+          </div>
+          <div id="sourcesPillList" class="pill-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-gap">
+            <input id="urlDirectInput" class="input grow" type="text" placeholder="Cole a URL da obra ou capítulo (MangaLivre, MangaDex, etc.)..." />
+            <button id="btnDownloadUrl" class="btn btn-success" type="button">Baixar Link</button>
+          </div>
+          <div class="opts-strip">
+            <label class="check-inline text-cyan"><input id="chkUrlUpscale" type="checkbox" /> Upscale HD</label>
+            <label class="check-inline"><input id="chkUrlCbz" type="checkbox" /> Gerar CBZ</label>
+            <label class="check-inline"><input id="chkUrlCbz2" type="checkbox" /> CBZ Duas Páginas</label>
+            <label class="check-inline"><input id="chkUrlPdf" type="checkbox" /> Gerar PDF</label>
+          </div>
+          <div class="dest-strip">
+            <label class="field-label" for="urlDestInput">Destino</label>
+            <input id="urlDestInput" class="input input-sm grow" type="text" />
+            <button id="btnPickUrlDest" class="btn btn-secondary btn-xs" type="button">Pasta...</button>
+          </div>
+        </div>
+
+        <div class="card grow-col">
+          <div class="card-head"><span class="card-title">Console de Download</span></div>
+          <pre id="urlConsoleLog" class="console grow-area"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AI UPSCALER -->
+      <section id="view-upscale" class="view">
+        <header class="view-header">
+          <div>
+            <h1>Remasterizador IA &amp; Conversor</h1>
+            <p>Super-resolução Vulkan na GPU com progresso página a página e empacotamento CBZ/PDF.</p>
+          </div>
+        </header>
+
+        <div class="toolbar-card row-gap">
+          <label class="field-label" for="upscalePathInput">Pasta Alvo</label>
+          <input id="upscalePathInput" class="input grow" type="text" placeholder="Selecione a pasta da obra ou capítulo..." />
+          <button id="btnPickUpscalePath" class="btn btn-secondary" type="button">Procurar...</button>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <h2 class="text-cyan">Motor de IA (Vulkan)</h2>
+            <div class="form-grid">
+              <label>Modelo</label>
+              <select id="upEngineSelect" class="select">
+                <option>Waifu2x CUNet (Traços Mangá)</option>
+                <option>Real-CUGAN (Preserva Retículas / Traços)</option>
+                <option>Real-ESRGAN Anime (Nítido / Webtoon)</option>
+                <option>Waifu2x AnimeStyle</option>
+              </select>
+              <label>Escala</label>
+              <select id="upScaleSelect" class="select">
+                <option value="2">2x (Recomendado)</option>
+                <option value="4">4x (Ultra HD)</option>
+                <option value="1">1x (Apenas Limpeza/Denoise)</option>
+              </select>
+              <label>Denoise</label>
+              <select id="upDenoiseSelect" class="select">
+                <option value="1">1 (Suave - Preserva Retículas)</option>
+                <option value="2">2 (Médio)</option>
+                <option value="3">3 (Forte)</option>
+                <option value="0">0 (Desativado)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="text-amber">Saída &amp; Pré-processamento</h2>
+            <div class="opts-grid">
+              <label class="check-inline"><input id="chkUpCbz" type="checkbox" /> CBZ Normal</label>
+              <label class="check-inline text-cyan"><input id="chkUpCbz2" type="checkbox" checked /> CBZ 2 Páginas</label>
+              <label class="check-inline"><input id="chkUpPdf" type="checkbox" /> Gerar PDF</label>
+              <label class="check-inline"><input id="chkUpSlice" type="checkbox" checked /> Fatiar Webtoon</label>
+              <label class="check-inline"><input id="chkUpCrop" type="checkbox" /> Auto-Crop Bordas</label>
+              <label class="check-inline"><input id="chkUpSplit" type="checkbox" /> Dividir Páginas</label>
+              <label class="check-inline"><input id="chkUpEink" type="checkbox" /> Otimizar E-Ink</label>
+              <label class="check-inline text-red"><input id="chkUpDelOrig" type="checkbox" /> Apagar Original pós-HD</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card grow-col">
+          <div class="card-head"><span class="card-title">Log de Renderização</span></div>
+          <pre id="upscaleConsoleLog" class="console grow-area"></pre>
+        </div>
+
+        <div class="action-footer">
+          <span id="lblUpscaleStatus" class="footer-status">Aguardando comando.</span>
+          <div class="footer-actions">
+            <button id="btnConvertOnly" class="btn btn-accent" type="button">Apenas CBZ / PDF</button>
+            <button id="btnStartUpscale" class="btn btn-success" type="button">Remasterizar HD</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: READER & COMPARATOR -->
+      <section id="view-reader" class="view">
+        <header class="view-header compact">
+          <div>
+            <h1>Leitor &amp; Comparador HD</h1>
+          </div>
+          <div class="row-gap">
+            <button id="btnReaderOpenFolder" class="btn btn-secondary btn-sm" type="button">Pasta</button>
+            <button id="btnReaderOpenFile" class="btn btn-primary btn-sm" type="button">CBZ / PDF</button>
+            <button id="btnReaderBookmark" class="btn btn-secondary btn-sm text-amber" type="button">Marcar Página</button>
+            <button id="btnReaderResume" class="btn btn-success btn-sm" type="button">Continuar Lendo</button>
+            <button id="btnReaderCompare" class="btn btn-accent btn-sm" type="button">Comparar Orig vs HD</button>
+            <button id="btnReaderFullscreen" class="btn btn-secondary btn-sm" type="button">Tela Cheia (F11)</button>
+          </div>
+        </header>
+
+        <div class="reader-toolbar">
+          <div class="row-gap grow">
+            <select id="readerChapterSelect" class="select select-sm reader-chap-select">
+              <option value="">Nenhum capítulo aberto</option>
+            </select>
+            <span id="lblReaderTitle" class="reader-title hidden">Nenhum capítulo aberto.</span>
+          </div>
+          <div class="row-gap">
+            <button id="btnReaderPrevChap" class="btn btn-secondary btn-xs" type="button" disabled>&lt;&lt; Cap</button>
+            <button id="btnReaderPrevPage" class="btn btn-secondary btn-xs" type="button">Anterior</button>
+            <span id="lblReaderPage" class="page-counter">0 / 0</span>
+            <button id="btnReaderNextPage" class="btn btn-secondary btn-xs" type="button">Próxima</button>
+            <button id="btnReaderNextChap" class="btn btn-secondary btn-xs" type="button" disabled>Cap &gt;&gt;</button>
+            <div class="v-sep"></div>
+            <select id="readerFitSelect" class="select select-sm">
+              <option value="contain">Ajustar Tela</option>
+              <option value="width">Ajustar Largura</option>
+              <option value="65">65% Largura</option>
+              <option value="original">100% Real</option>
+            </select>
+            <button id="btnZoomOut" class="btn btn-secondary btn-xs" type="button">-</button>
+            <span id="lblReaderZoom" class="zoom-label">100%</span>
+            <button id="btnZoomIn" class="btn btn-secondary btn-xs" type="button">+</button>
+            <button id="btnZoomReset" class="btn btn-secondary btn-xs" type="button">Reset</button>
+            <button id="btnReaderMode" class="btn btn-primary btn-xs" type="button">Página Única</button>
+            <button id="btnReaderThumbs" class="btn btn-secondary btn-xs" type="button">Miniaturas</button>
+          </div>
+        </div>
+
+        <div id="readerViewport" class="reader-viewport">
+          <div id="readerEmpty" class="reader-empty">Abra um capítulo pela Biblioteca ou selecione uma pasta / .CBZ / .PDF acima.</div>
+          <button id="zonePrevPage" class="nav-zone left hidden" type="button" title="Página anterior (←)">‹</button>
+          <button id="zoneNextPage" class="nav-zone right hidden" type="button" title="Próxima página (→)">›</button>
+          <div id="readerSingleWrap" class="reader-single hidden">
+            <img id="readerSingleImg" alt="Página" draggable="false" />
+            <img id="readerDoubleImg2" class="hidden" alt="Página 2" draggable="false" />
+          </div>
+          <div id="readerWebtoonWrap" class="reader-webtoon hidden"></div>
+          <div id="readerNextChapBanner" class="end-chap-banner hidden">
+            <span id="lblNextChapBanner">Fim do capítulo</span>
+            <button id="btnBannerNextChap" class="btn btn-success btn-xs" type="button">Próximo Capítulo →</button>
+          </div>
+          <div id="readerCompareWrap" class="compare-wrap hidden">
+            <div class="compare-stage">
+              <img id="cmpHdImg" alt="Depois (HD)" />
+              <div id="cmpOrigClip" class="compare-clip">
+                <img id="cmpOrigImg" alt="Antes (Original)" />
+              </div>
+              <div id="cmpDivider" class="compare-divider"></div>
+            </div>
+            <input id="cmpSlider" class="compare-range" type="range" min="0" max="100" value="50" />
+          </div>
+        </div>
+
+        <div id="readerThumbsDrawer" class="thumbs-drawer hidden"></div>
+
+        <div id="readerScrubberBar" class="reader-scrubber hidden">
+          <span id="lblScrubberPos" class="field-label">Pág 1 / 1</span>
+          <input id="readerPageScrubber" class="scrubber-range" type="range" min="1" max="1" value="1" />
+          <span id="lblScrubberPct" class="page-counter">100%</span>
+        </div>
+      </section>
+
+      <!-- VIEW 6: FAVORITES -->
+      <section id="view-favorites" class="view">
+        <header class="view-header">
+          <div>
+            <h1>Favoritos &amp; Monitoramento</h1>
+            <p>Acompanhe obras do MangaDex e MangaLivre e verifique lançamentos com um clique.</p>
+          </div>
+          <button id="btnCheckFavs" class="btn btn-success" type="button">Verificar Novos Capítulos</button>
+        </header>
+
+        <div id="favoritesList" class="fav-list scroll-area"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Queue Modal -->
+  <div id="queueModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-head">
+        <span class="card-title">Gerenciador da Fila de Downloads</span>
+        <button id="btnCloseQueueModal" class="btn btn-secondary btn-xs" type="button">Fechar</button>
+      </div>
+      <div class="table-wrap modal-table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Obra</th>
+              <th>Capítulo</th>
+              <th>Fonte</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="queueTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <button id="btnClearQueue" class="btn btn-danger btn-sm" type="button">Limpar Tudo</button>
+        <button id="btnModalRunQueue" class="btn btn-success btn-sm" type="button">Processar Fila</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Source Modal -->
+  <div id="sourceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="card-head">
+        <span class="card-title">Adicionar Fonte Online</span>
+        <button id="btnCloseSourceModal" class="btn btn-secondary btn-xs" type="button">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Nome da Fonte</label>
+        <input id="srcNameInput" class="input" type="text" placeholder="Ex: Meu Site PT-BR" />
+        <label class="field-label">URL Principal</label>
+        <input id="srcUrlInput" class="input" type="text" placeholder="https://exemplo.com" />
+        <label class="field-label">Template de Busca (opcional, use {q})</label>
+        <input id="srcTplInput" class="input" type="text" placeholder="https://exemplo.com/search?q={q}" />
+      </div>
+      <div class="modal-foot">
+        <button id="btnSaveSource" class="btn btn-success btn-sm" type="button">Salvar Fonte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set Cover Modal -->
+  <div id="coverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="card-head">
+        <span class="card-title">Trocar Capa da Obra</span>
+        <button id="btnCloseCoverModal" class="btn btn-secondary btn-xs" type="button">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Imagem Local</label>
+        <div class="row-gap">
+          <input id="covFileInput" class="input grow" type="text" placeholder="Selecione uma imagem JPG/PNG/WEBP..." />
+          <button id="btnPickCoverFile" class="btn btn-secondary btn-sm" type="button">Arquivo...</button>
+        </div>
+        <label class="field-label">Ou URL da Imagem</label>
+        <input id="covUrlInput" class="input" type="text" placeholder="https://exemplo.com/capa.jpg" />
+      </div>
+      <div class="modal-foot">
+        <button id="btnSaveCustomCover" class="btn btn-success btn-sm" type="button">Aplicar Capa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
